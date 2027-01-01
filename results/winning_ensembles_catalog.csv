@@ -1,0 +1,6 @@
+ensemble_name,oof_roc_auc,public_lb,private_lb,notes
+A2_rebuilt_clean_absPFN_g3,0.8380149,0.83921,0.83912,100% own exact SKF5-42 (best unsubmitted; sole 12th Private)
+A2_rebuilt_clean_own5f_v2,0.838023,0.83921,0.8391,100% own exact SKF5-42 (submitted Track 2 final; 16th Private)
+A1_27u_CB008_V33_income7,0.838089,0.83926,0.8391,MaxGain incremental final (submitted Track 1 final; 16th Private)
+A1_27u_income7_plus_HPVTEcap,0.8381002,0.83926,0.8391,MaxGain + 0.4% capped 10f HPVTE dipole (late sub; 16th Private)
+A1_26u_antiQ_absPFN_g3,0.8380591,0.83927,0.83909,Live 27u anchor before final-hour increments
