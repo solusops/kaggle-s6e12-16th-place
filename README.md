@@ -98,9 +98,18 @@ We spent one exploration slot on `C5plusGPU_MaxGain` (`+21.9u` OOF) at 04:40 IST
 
 ---
 
-## Repository Structure
+## Repository Structure & Deep-Dive Docs
+
+**Full Technical Documentation:**
+- [**`docs/01_FULL_TRAJECTORY.md`**](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/01_FULL_TRAJECTORY.md) — Complete Act I–VI chronological timeline (Dec 12 → Jan 1, `0.83872 → 0.83912` Private across 65 official + 94 post-mortem submissions).
+- [**`docs/02_MODELS_AND_STRATEGIES.md`**](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/02_MODELS_AND_STRATEGIES.md) — All 7 model families (414 clean own `SKF5-42` models across 264 experiment runs), Role-1 synthetic forensics, and per-family bagging/parity rules.
+- [**`docs/03_STACKING_AND_NEGATIVE_RESULTS.md`**](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/03_STACKING_AND_NEGATIVE_RESULTS.md) — Every stacking/post-processing method, negative-weight cancellation, and complete negative-results table with exact Private LB proof.
 
 ```text
+├── docs/
+│   ├── 01_FULL_TRAJECTORY.md                   # Complete 20-day chronological progression
+│   ├── 02_MODELS_AND_STRATEGIES.md             # All 7 model families, Role 1/2 & bagging rules
+│   └── 03_STACKING_AND_NEGATIVE_RESULTS.md     # Stacking wins, C2–C7 failure proof & diagnostics
 ├── figures/
 │   ├── fig1_public_vs_private_shakeup.png      # 159-submission Public vs Private shakeup
 │   ├── fig2_oof_vs_private_postmortem.png      # OOF gain vs Private LB collapse (-0.72u/u)
