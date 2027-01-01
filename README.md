@@ -1,17 +1,26 @@
-# Playground Series S6E12 — 16th Place (0.83910 / 0.83912 Private)
+# 16th Place (0.83910 Private / 0.83912 Unselected Clean Track): $128.79, 5 Orthogonal Families, and a 159-Submission Shakeup Post-Mortem
 
-**Predicting Employee Attrition (ROC-AUC) — 16th / 3,524 teams (Top 0.45%)**  
-*Unselected 100%-own clean track (`A2_rebuilt_clean_absPFN_g3`) scored **0.83912 Private** (sole 12th equivalent, 1e-5 behind 9th).*
+**Kaggle Playground Series S6E12 — Predicting Employee Attrition (ROC-AUC) — 16th / 3,524 teams (Top 0.45%)**
 
-This repository shares the training scripts, zero-fit orthogonal ensembling code, public Kaggle OOF/test banks, and a 159-submission Public-vs-Private post-mortem from our `$128.79` Vast.ai sprint.
+I finished **16th / 3,524** (`0.83910` Private) with two completely different final submissions that tied to five decimal places:
+
+- **Track 1 (Incremental MaxGain):** `A1_27u_CB008_V33_income7` — `0.83926` Public → **`0.83910` Private**
+- **Track 2 (100% Own Exact `SKF5-42`, zero public models):** `A2_rebuilt_clean_own5f_v2` — `0.83921` Public → **`0.83910` Private**
+
+After the deadline I late-scored **94 unsubmitted candidates** (bringing our full scored record to **159 submissions**) and uncovered two results worth sharing openly:
+
+1. Our **100% own, zero-fit clean track (`A2_rebuilt_clean_absPFN_g3`)** scored **`0.83912` Private** (`0.83921` Public — only a `-9u` shakeup drop), which would have been **sole 12th** and `1e-5` behind 9th.
+2. Every single **10-fold dipole / local-band Direct-AUC stack (`C2–C7`)** we built on the final night gained `+10u` to `+32u` on 5-fold OOF and **lost `-5u` to `-21u` on Private LB** — a linear slope of **`-0.72u` Private for every `+1u` OOF**.
+
+I spent **$128.79** on Vast.ai (`$111.94` GPU, `$9.24` bandwidth, `$7.61` storage) over the final 10 days alongside free Colab L4/A100 sessions and a local RTX 3060. Since the compute is already paid for — and four of my Dec 30 relay datasets accidentally went public anyway and ended up helping `@aravindantr` jump to 36th — I cleaned up the entire pipeline and released the real Dec 31 work properly.
 
 ---
 
-## Public Kaggle Datasets
+## Public Artifacts (All Aligned on Exact `SKF5-42`)
 
-All 5 public datasets share the exact same 5-fold stratified split (`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`):
+- **GitHub (all training scripts, stacking builders, 159-sub table & high-res figures):** https://github.com/solusops/kaggle-s6e12-16th-place
 
-| Dataset | Contents | Best Private LB |
+| Kaggle Dataset | Contents | Best Private LB |
 |---|---|---:|
 | [**S6E12 16th Place Clean OOF & Test Bank**](https://www.kaggle.com/datasets/anshumansingh001/s6e12-16th-place-clean-oof-bank) | **23 curated own `SKF5-42` L1 backbones** (TabPFN-4 `V1/V2/V19/V33`, TabICL-v2, GPT-2 S/M/L, GPT-Neo-125M, M23 BCE, `#383` GAM-offset ResMLP & TabM, `#394/#394v2` Field-LLR hybrids, `#380` GLM-start trees) + winning ensembles + `folds_skf5_42.npy` + 159-sub post-mortem | **0.83910 – 0.83912** |
 | [**S6E12 GAM-Offset Neural Nets & Gated Post-Proc (`r383-r385`)**](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-r383-r385) | 3-seed `#383` GAM-offset PLR-SwiGLU ResMLP & TabM-k16 + `#385` income-gated / EB DirectAUC *(cited in 36th-place writeup)* | 0.83906 – 0.83907 |
@@ -21,16 +30,29 @@ All 5 public datasets share the exact same 5-fold stratified split (`StratifiedK
 
 ---
 
-## Core Architecture & Findings
+## 1. Strict Role Separation & Five Orthogonal Model Families
 
-### 1. Shakeup Anatomy Across 159 Scored Submissions
-We ran two parallel tracks throughout the final week:
-- **Track 2 Clean (`A2`):** strictly 100% own exact `SKF5-42` models, zero public models, zero 10-fold models, zero L2/L3 fitting on the final steps.
-- **Track 1 MaxGain (`A1`):** incremental, capped-exposure steps on top of our live anchor using new GPU backbones (`#394v2`, `TabPFN-4 V33`, 7-backbone full-vocab income LLRs).
+The single best engineering decision we made was splitting the pipeline into two hard roles:
 
-![Public vs Private LB Shakeup Across 159 Submissions](figures/fig1_public_vs_private_shakeup.png)
+- **Role 1 (100% label-free inputs to TabPFN-4):** Zero competition OOFs, zero competition target encoding, zero ridge bloat. Instead, we fed TabPFN-4 compact views built from **Stage-1 original-5k generative LLRs and per-field surprisal forensics** (`#410`, `#412`, `#415`). Every TabPFN-4 view used `n_estimators=2`, a single seed per distinct view (`V1`, `V2`, `V19`, `V33_Compact_All4Scales`), and the **full 699,689-row context** at test time. Bagging extra TabPFN seeds actually hurt in stacking, while distinct label-free views helped.
+- **Role 2 (L1 Diversity Across 5 Genuine Families):**
+  1. **Foundation / ICL:** TabPFN-4 (`V1`, `V2`, `V19` `0.83669`, `V33` `0.83579` with `sp(V19)=0.99415`) and TabICL-v2 (`559k` context, `0.83281`).
+  2. **Multi-Order Generative & Masked Transformers:** GPT-2 Small/Medium/Large (`#345`, `#391D`, `#393`, `#408` exact English storyteller), GPT-Neo-125M, and M23 BCE masked-field transformer (`#411`). Varying serialization orders and objectives (`target-first`, `target-anywhere`, random `K=8`) beat repeated seeds by a wide margin.
+  3. **GAM-Offset Neural Architectures:** `#383` PLR-SwiGLU ResMLP (`0.83708`) and TabM-k16 (`0.83717`) trained on top of an out-of-fold GAM offset prior, plus `#394` cross-backbone field-LLR disagreement TabM (`0.83721`) and `#394v2` 7-backbone hybrids.
+  4. **Ultra-Shallow GLM-Start Trees (`#380`):** depth-2/3 XGBoost, LightGBM, and CatBoost initialized from regularized linear offsets (`0.83713`).
+  5. **Core Tabular GBDTs + FT/Seq Transformers** (`0.83727 – 0.83747`).
 
-On Public LB, `A2` trailed `A1` by `5–7u` (`0.83921` vs `0.83926–0.83928`). On Private LB, `A2` dropped only `9–11u` while public-bank blends dropped `16–20u`:
+![Flagship Models and Compute Breakdown](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig3_flagship_models_and_compute.png)
+
+All 23 curated backbones are in the flagship Kaggle dataset with `test_std / oof_std` verified inside `[0.95, 1.02]`.
+
+---
+
+## 2. Shakeup Anatomy: Why Pure Exact `SKF5-42` Beat Public-Bank Stacks
+
+![Public vs Private LB Shakeup Across 159 Submissions](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig1_public_vs_private_shakeup.png)
+
+On Public LB, our 100%-own clean track (`A2`) trailed `A1` MaxGain by `5–7u` (`0.83921` vs `0.83926–0.83928`). On Private LB, `A2` dropped only `9–11u` while public-bank blends dropped `16–20u`:
 
 | Submission | Track | Public LB | **Private LB** | Pub→Priv Drop | Status |
 |---|---|---:|---:|---:|---|
@@ -46,28 +68,33 @@ On Public LB, `A2` trailed `A1` by `5–7u` (`0.83921` vs `0.83926–0.83928`). 
 | `A1_27u_C5plusGPU_MaxGain.csv` | Fitted 10f+5f ParAUC (`+21.9u` OOF) | 0.83915 | 0.83895 | −20u | Submitted exploration (−15u) |
 | `A1_27u_C6_MaxGain_MultiScale.csv` | Multi-scale 10f+5f (`+32.1u` OOF) | 0.83908 | **0.83889** | −19u | Post-mortem (−21u collapse) |
 
----
+Once the base ensemble hit `0.83909` Private, aggressive L2/L3 re-fitting stopped helping — **even on 100% own exact 5-fold models** (`A2_v3` gained `+11.19u` OOF via OwnParAUC ridge and dropped `-4u` to `-6u` on Private LB). What actually transferred were tiny, fixed-scale, cubic-orthogonalized steps:
 
-### 2. Why +32u OOF Meant −21u Private LB (The 10-Fold Exposure Post-Mortem)
-Between 02:30 and 04:40 IST on the final night, we explored common-mode dipoles and local-band Direct-AUC ridge (`C2–C7`) using public 10-fold models evaluated on our 5-fold `SKF5-42` split. Every single variant looked extraordinary on OOF (`+10u` to `+32u`, `5/5` folds, `7/7` ID blocks, strongest on common rows) — and **every single one collapsed on Private LB (`−0.72u` Private per `+1u` OOF)**.
-
-![OOF Gain vs Actual Private LB Delta](figures/fig2_oof_vs_private_postmortem.png)
-
-Reverse-engineering `build_C5_final_candidates.py` explained the failure completely:
-- Normalizing differences between highly correlated 10-fold predictions (`corr > 0.995`) to prescribed standard deviations created **349.6% gross 10-fold exposure** (`+189.2%` positive / `−160.4%` negative) hidden inside a benign-looking `+28.8%` net weight.
-- Even **zero-L2-fit `C4`** (`0.83899` Private) crashed `−11u` because selecting and normalizing 10-fold differences on a 5-fold OOF grid amplifies fold-overlap leakage and test-time variance.
-- By contrast, capping 10-fold gross exposure to **0.4%** (`A1_27u_income7_plus_HPVTEcap.csv`) kept Private LB intact at `0.83910`.
+- On **Track 2 (`A2`)**: orthogonal `|e_PFN|` + 3-family gate (`0.83912` Private).
+- On **Track 1 (`A1_27u_CB008_V33_income7`, `0.83910` Private, `+6u` over Dec 30 `Sub5` `0.83904`)**: four small steps totaling **1.2% of base SD** — signed anti-weight (`-0.008 SD`) on `#394v2_cb_hybrid`, a `0.6x` extension of the already-transferred `antiQ + absPFN` steps, `TabPFN-4 V33_Compact_All4Scales`, and the within-row `monthly_income` LLR difference (mean of 2 new full-vocab backbones minus mean of 5 older backbones, `0.003 SD`, cubic-orthogonalized per fold). Every step held `sdR = 0.979` and `rankR = 0.934`.
 
 ---
 
-### 3. Five Truly Orthogonal Model Families & `$128.79` Compute Budget
-Every clean L1 model respected strict role separation:
-- **Role 1 (100% label-free inputs to TabPFN-4):** zero competition OOFs, zero competition target encoding, only original-5k generative LLRs and surprisal forensics (`#410`, `build_role1_synthetic_forensics.py`), single seed + `n_estimators=2` + full `699,689`-row context at test time.
-- **Role 2 (L1 ensemble diversity):** generative multi-order GPT-2/GPT-Neo storytellers (`#391D`, `#393`, `#408`), M23 masked-field BCE transformer (`#411`), GAM-offset neural nets (`#383`, `#394`, `#394v2`), TabICL-v2 (`559k` context), and ultra-shallow GLM-start trees (`#380`).
+## 3. The Expensive Lesson: How +32u OOF Became −21u Private LB
 
-![Flagship Models and Compute Breakdown](figures/fig3_flagship_models_and_compute.png)
+![OOF Gain vs Actual Private LB Delta](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig2_oof_vs_private_postmortem.png)
 
-Total Vast.ai spend from Dec 21 to Jan 1 was **$128.79** (`$111.94` GPU, `$9.24` bandwidth, `$7.61` storage — see [`figures/fig4_vast_compute_bill.png`](figures/fig4_vast_compute_bill.png)), supplemented by free Colab L4/A100 sessions and a local RTX 3060.
+In the final hours we built a family of `C2–C7` candidates using common-mode dipoles and local-band Direct-AUC ridge across public 10-fold models evaluated on our 5-fold `SKF5-42` split. They passed every local diagnostic we ran: `+16.4u` to `+32.1u` OOF, `5/5` folds across `SKF42 / rs7 / rs2026`, `7/7` ID blocks, strongest on the commonest 20% of rows, and even **zero fitted L2 weights** on `C4_Clean_ZeroL2_Super`.
+
+We spent one exploration slot on `C5plusGPU_MaxGain` (`+21.9u` OOF) at 04:40 IST. It dropped **`-12u` on Public LB (`0.83915`)** and **`-14u` on Private LB (`0.83895`)**. Post-mortem scoring all 18 `C2–C7` variants revealed why even zero-L2 `C4` (`0.83899` Private) crashed:
+
+- Reverse-engineering the effective standardized weights revealed **349.6% gross 10-fold exposure** (`+189.2%` positive / `-160.4%` negative) hidden inside a benign `+28.8%` net weight.
+- Normalizing differences between `0.995+`-correlated 10-fold predictions (`A - B`) to fixed standard deviations multiplies tiny fold-overlap errors by 20x–50x. On test rows, where fold overlap vanishes, that amplified difference becomes pure variance (`-23u` pure-noise penalty in shuffle tests).
+- When we tested the exact same HPVTE 10-fold hypothesis with **gross exposure hard-capped at 0.4%** (`A1_27u_income7_plus_HPVTEcap`), Private LB held completely steady at **`0.83910`**.
+
+---
+
+## 4. Takeaways I'm Carrying Forward
+
+1. **Enforce gross exposure caps across every stage — including fixed zero-fit differences.** Net weight lies when correlated models cancel.
+2. **Never let a 10-fold OOF touch a 5-fold selection loop**, even without fitting L2 weights.
+3. **Keep a strictly 100%-own exact-split Clean Track alive to the finish line.** Public-bank blends lost `16–20u` Public→Private; our pure `SKF5-42` track lost only `9–11u` and quietly beat every MaxGain stack on Private LB.
+4. **Add an automated unauthenticated `HTTP 404` check after every `kaggle datasets create`.** Learned that one the hard way on Dec 30!
 
 ---
 
@@ -91,5 +118,4 @@ Total Vast.ai spend from Dec 21 to Jan 1 was **$128.79** (`$111.94` GPU, `$9.24`
     └── postmortem/                             # Figure generator & negative-result C5/C7 scripts
 ```
 
-## License
-Code is released under the [MIT License](LICENSE); Kaggle datasets are released under **CC0-1.0**.
+*Code: [MIT License](LICENSE) · Datasets: CC0-1.0*
