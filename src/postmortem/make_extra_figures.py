@@ -69,7 +69,7 @@ ax.scatter([t_end], [0.83912], c="#0F4D92", marker="*", s=260, edgecolors="black
 
 # Milestone callouts
 annots = [
-    ("Dec 14 public blend\n0.83906 Pub / 0.83876 Priv", datetime(2026,12,14,21), 0.83906, datetime(2026,12,13,6), 0.83918, "#B64342"),
+    ("Dec 14 public blend\n0.83906 Pub / 0.83876 Priv", datetime(2026,12,14,21), 0.83906, datetime(2026,12,13,6), 0.839135, "#B64342"),
     ("Dec 17 clean SKF5-42\n0.83897 Priv (+21u!)", datetime(2026,12,17,11), 0.83897, datetime(2026,12,18,10), 0.83889, "#0F4D92"),
     ("Dec 27 GPT-2 + SSL\n0.83907 Priv", datetime(2026,12,27,5), 0.83907, datetime(2026,12,24,10), 0.839095, "#0F4D92"),
     ("Dec 31 Finals: 0.83910 (16th)\nUnselected A2: 0.83912 (12th)", t_end, 0.83912, datetime(2026,12,26,18), 0.839245, "#0F4D92"),
