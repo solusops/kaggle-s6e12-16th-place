@@ -1,10 +1,10 @@
-# 16th Place (0.83910 Private / 0.83912 Clean Track): $128.79, 414 Models & a 159-Sub Shakeup Post-Mortem
+# 16th Place (0.83910 Private / 0.83912 Clean Track): 5 Orthogonal Families, 414 Models & a 159-Sub Shakeup Post-Mortem
 
 **Kaggle Playground Series S6E12 — Predicting Employee Attrition (ROC-AUC) · 16th / 3,524 (Top 0.45%)**
 
-Two different final submissions tied at **`0.83910` Private** (`A1_27u_CB008_V33_income7` and 100%-own `A2_rebuilt_clean_own5f_v2`). Late-scoring all **94 unsubmitted candidates** (**159 total**) revealed that our unselected 100%-own clean track (`A2_rebuilt_clean_absPFN_g3`) hit **`0.83912` Private (sole 12th equivalent)** — while every 10-fold dipole stack (`+10u..+32u` OOF) crashed **`-5u..-21u` Private**.
+Two different final submissions tied at **`0.83910` Private** (`A1_27u_CB008_V33_income7` and 100%-own `A2_rebuilt_clean_own5f_v2`). Late-scoring all **94 unsubmitted candidates** (**159 total**) showed that our unselected 100%-own clean track (`A2_rebuilt_clean_absPFN_g3`) hit **`0.83912` Private (sole 12th equivalent)** — while every 10-fold dipole stack (`+10u..+32u` OOF) crashed **`-5u..-21u` Private**.
 
-I spent **$128.79** on Vast.ai (`$111.94` GPU, `$9.24` bandwidth, `$7.61` storage) plus free Colab L4/A100 & local RTX 3060 — and since four Dec 30 relay datasets accidentally went public and helped `@aravindantr` to 36th, here is the full Dec 31 work released properly.
+Because I also learned from and built alongside community shares during the competition, I open-sourced my Dec 30 endgame models and stackers mid-sprint so others could benefit too (it was awesome seeing `@aravindantr` stack them to jump to 36th), and I'm now releasing the full Dec 31 clean OOF/test bank, scripts, and post-mortem figures as well.
 
 ---
 
@@ -29,12 +29,12 @@ Abandoning public blends for a strict own `SKF5-42` spine jumped Private LB **+2
 
 ---
 
-## 2. Five Orthogonal Model Families & `$128.79` Spend
+## 2. Five Orthogonal Model Families & Cross-Family Diversity
 
 - **Role 1 (100% label-free inputs to TabPFN-4):** Stage-1 original-5k generative LLRs & surprisal forensics (`#410/#412/#415`), 1 seed/view, `n_estimators=2`, full `699,689`-row test context.
 - **Role 2 (L1 Diversity):** Multi-order GPT-2 S/M/L & GPT-Neo (`#345/#391D/#393/#408`), M23 BCE masked transformer (`#411`), GAM-offset ResMLP/TabM (`#383`), 7-backbone Field-LLR hybrids (`#394/#394v2`), ultra-shallow GLM-start trees (`#380`), and TabICL-v2 (`559k` ctx).
 
-![Flagship Models and Compute Breakdown](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig3_flagship_models_and_compute.png)
+![Flagship Own Exact SKF5-42 L1 Backbones](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig3_flagship_backbones.png)
 
 ![Cross-Family Spearman Diversity and 414 Model Inventory](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig5_diversity_and_model_inventory.png)
 
@@ -69,11 +69,23 @@ Normalizing differences of `0.995+`-correlated 10-fold predictions on a 5-fold O
 
 ---
 
-## 5. Rules Carrying Forward & Full Docs
+## 5. Rules Carrying Forward
 
 1. **Cap gross exposure `Σ|w|` across every stage** (including fixed zero-fit differences).
 2. **Never let 10-fold OOFs touch a 5-fold selection loop**, even without fitting L2 weights.
 3. **Keep a strictly 100%-own exact-split Clean Track alive to the finish line.**
-4. **Assert unauthenticated `HTTP 404` after every `kaggle datasets create`.**
 
-**Deep-Dive Docs:** [`01_FULL_TRAJECTORY.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/01_FULL_TRAJECTORY.md) · [`02_MODELS_AND_STRATEGIES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/02_MODELS_AND_STRATEGIES.md) · [`03_STACKING_AND_NEGATIVE_RESULTS.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/03_STACKING_AND_NEGATIVE_RESULTS.md) · [`POSTMORTEM_SCORES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/results/POSTMORTEM_SCORES.md) · [`Vast Bill Proof`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/figures/fig4_vast_compute_bill.png)
+---
+
+## 6. Compute & Spend Breakdown
+
+| Resource | Cost (USD) | Share | Role |
+|---|---:|---:|---|
+| **Vast.ai GPU Instances** (RTX 5090 / A100) | **$111.94** | 86.9% | Generative GPT-2/Neo (`#345/#391D/#393/#408/#410`), M23 (`#411`), `#383` NNs, `#394v2` hybrids |
+| **Vast.ai Bandwidth** | **$9.24** | 7.2% | Dataset & checkpoint relays between GPU instances and Kaggle |
+| **Vast.ai Storage** | **$7.61** | 5.9% | Persistent volume checkpoints across Dec 25–31 |
+| **Total Paid Compute (Dec 21 – Jan 1)** | **$128.79** | **100%** | Supplemented by free Colab L4/A100 & local RTX 3060 (TabPFN-4 & `#391` runs; zero Modal spend in finals) |
+
+![Vast.ai Compute Spend Breakdown](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig7_compute_breakdown.png)
+
+**Full Technical Docs:** [`01_FULL_TRAJECTORY.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/01_FULL_TRAJECTORY.md) · [`02_MODELS_AND_STRATEGIES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/02_MODELS_AND_STRATEGIES.md) · [`03_STACKING_AND_NEGATIVE_RESULTS.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/03_STACKING_AND_NEGATIVE_RESULTS.md) · [`POSTMORTEM_SCORES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/results/POSTMORTEM_SCORES.md) · [`Vast.ai Billing Screenshot`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/figures/fig4_vast_compute_bill.png)

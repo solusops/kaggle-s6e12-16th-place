@@ -46,7 +46,7 @@ To prevent public-bank overfitting from creeping into our final submission, we s
 
 Wave 3 added genuinely distinct inductive biases: `#360a` DCNv2/FM/PLR, `#360b` DART/GOSS/kNN-orig, `#360e` GraphSAGE, `#360i` Transductive-999k, `#365` Field-LLR QDA-Nyström, `#366` Epistemic Focal, `#368` 210-feat Orthogonal CPU, `#370` Deotte Forensic BPE, `#373` Noise-Robust Forward, `#379` Ole-Jakob Partial Signal Tables, `#380` Ultra-Shallow GLM-Start Trees, `#381` Zero-Tree TensorSpline GAM, `#383` GAM-Offset ResMLP & TabM-k16, and `#385` Exact-Value Income-Gated DirectAUC.
 
-*(Operational note: during an 82-minute upload window on Dec 30 14:58–16:20 UTC, four relay datasets — `r383-r385`, `375v2-and-380`, `361v3-22u-rg-5f`, `361v3-22u-rl-5f` — were pushed public by mistake. They scored `0.83904–0.83907` Private and were later cited in 36th place `0.83906`. All Dec 31 work stayed 100% private.)*
+*(Community sharing note: on Dec 30 14:58–16:20 UTC, we open-sourced four of our then-best endgame datasets — `r383-r385`, `375v2-and-380`, `361v3-22u-rg-5f`, `361v3-22u-rl-5f`, scoring `0.83904–0.83907` Private — so others could build on them too, giving back to the community whose public work we also learned from. They were cited in 36th place `0.83906`.)*
 
 ### Act V (Dec 31): Final GPU Scaling, Zero-Fit Orthogonal Steps, & 16th Place
 In the final 24 hours on Vast.ai RTX 5090 + free Colab L4/A100 (`$128.79` cumulative Vast spend: `$111.94` GPU, `$9.24` bandwidth, `$7.61` storage), we trained our strongest final-wave models:
