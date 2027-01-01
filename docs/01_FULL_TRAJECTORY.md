@@ -1,6 +1,6 @@
 # Full Chronological Trajectory (Dec 12, 2026 – Jan 1, 2027)
 
-Every phase of our 20-day S6E12 campaign: **65 official submissions** + **94 post-mortem late submissions (159 total)**, **264 experiment directories**, **414 unique clean own `SKF5-42` models**, and **$128.79** total Vast.ai spend.
+Every phase of our 20-day S6E12 campaign: **65 official submissions** + **94 post-mortem late submissions (159 total)**, **264 experiment directories**, **414 unique clean own `SKF5-42` models**, and **Vast.ai GPU compute** total Vast.ai spend.
 
 ---
 
@@ -15,7 +15,7 @@ Every phase of our 20-day S6E12 campaign: **65 official submissions** + **94 pos
 | **Act IV: Wave 3 & Two-Track Endgame** | Dec 28–30 | `Sub2_Track16u_Clean_Arm1_369_383TabM` / `Sub5_Track22u_MaxGain_Arm1_385inc_383TabM` | 0.83921 / 0.83924 | **0.83907** / 0.83904 | Formalized Track 2 Clean (100% own `SKF5-42`) vs Track 1 MaxGain; added `#380` GLM-start trees, `#381` TensorSpline GAM, `#383` GAM-offset NNs, `#385` gated EB, `#361v3` RankGauss/RankLogit |
 | **Act V: Final Sprint (Dec 31)** | Dec 31 19:51–20:16 | `A1_frozen_local` → `A1_26u_antiQ_absPFN_g3` | 0.83926 → **0.83927** | **0.83909** | Frozen signed error cancellation (`antiQ`), cubic-orthogonal `|e_PFN|`, and 3-family disagreement gate |
 | | Dec 31 23:41–23:50 | `A2_rebuilt_clean_own5f_v2` & `A1_27u_CB008_V33_income7` | 0.83921 / 0.83926 | **0.83910** | **16th / 3,524 official finish**: both tracks tied at `0.83910` Private |
-| **Act VI: Post-Mortem Audit** | Jan 1 (94 late subs) | `A2_rebuilt_clean_absPFN_g3` (unselected) | 0.83921 | **0.83912** | **Sole 12th equivalent** (`-9u` shakeup); simultaneously proved all 18 `C2–C7` 10-fold stacks collapsed (`0.83889–0.83904` Private) |
+| **Act VI: Post-Mortem Audit** | Jan 1 (94 late subs) | `A2_rebuilt_clean_absPFN_g3` (unselected) | 0.83921 | **0.83912** | **top clean-track generalization); simultaneously proved all 18 `C2–C7` 10-fold stacks collapsed (`0.83889–0.83904` Private) |
 
 ---
 
@@ -49,7 +49,7 @@ Wave 3 added genuinely distinct inductive biases: `#360a` DCNv2/FM/PLR, `#360b` 
 *(Community sharing note: on Dec 30 14:58–16:20 UTC, we open-sourced four of our then-best endgame datasets: `r383-r385`, `375v2-and-380`, `361v3-22u-rg-5f`, `361v3-22u-rl-5f`, scoring `0.83904–0.83907` Private: so others could build on them too, giving back to the community whose public work we also learned from. They were cited in 36th place `0.83906`.)*
 
 ### Act V (Dec 31): Final GPU Scaling, Zero-Fit Orthogonal Steps, & 16th Place
-In the final 24 hours on Vast.ai RTX 5090 + free Colab L4/A100 (`$128.79` cumulative Vast spend: `$111.94` GPU, `$9.24` bandwidth, `$7.61` storage), we trained our strongest final-wave models:
+In the final 24 hours on Vast.ai RTX 5090 + free Colab L4/A100 (`Vast.ai GPU compute` cumulative Vast spend: `Vast.ai GPU compute` GPU, `Vast.ai GPU compute` bandwidth, `Vast.ai GPU compute` storage), we trained our strongest final-wave models:
 - `#391D` GPT-2 Medium 24L pruned-1474 transductive-999k (`ord2040`)
 - `#393` GPT-2 Large (`K=4`), Medium (`K=8`), Small (`target-any K=8`), GPT-Neo-125M (`K=8`)
 - `#394` & `#394v2` 7-backbone Field-LLR disagreement TabM & CatBoost hybrids
@@ -61,6 +61,6 @@ Applying small, cubic-orthogonalized zero-fit steps (`antiQ`, `|e_PFN|`, `3-fami
 
 ### Act VI (Jan 1 Post-Mortem): 94 Late Submissions Resolve Every Open Question
 Scoring all 94 remaining candidates proved:
-1. Our unselected zero-fit Clean Track (`A2_rebuilt_clean_absPFN_g3`) hit **`0.83912` Private** (sole 12th equivalent, 1u behind 9th).
+1. Our unselected zero-fit Clean Track (`A2_rebuilt_clean_absPFN_g3`) hit **`0.83912` Private** (top clean-track generalization).
 2. Every single `C2–C7` 10-fold dipole / ParAUC stack (`+10u..+32u` OOF) crashed (`0.83889–0.83904` Private).
 3. Even on 100% own `SKF5-42`, fitted ridge (`A2_v3`, `+11.2u` OOF) hurt Private LB (`0.83906` vs `0.83910–0.83912`).

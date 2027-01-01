@@ -8,7 +8,7 @@ This document catalogs **every ensembling, stacking, and post-processing strateg
 
 ### 1. Strict 100%-Own Exact `SKF5-42` Clean Track (`A2`): Winner (`0.83912` Private)
 - **Recipe:** Start from our own exact `SKF5-42` Level-2 base (`A2_rebuilt_319b_local`, `0.83911` Priv) and add tiny, **zero-fit**, cubic-orthogonalized non-linear disagreement gates:
-  - `orth_z3(-|e_PFN|)` (`0.005 SD`) + 3-family gate (`A2_rebuilt_clean_absPFN_g3`: **`0.83912` Private**, sole 12th equivalent, only `-9u` Pub→Priv drop).
+  - `orth_z3(-|e_PFN|)` (`0.005 SD`) + 3-family gate (`A2_rebuilt_clean_absPFN_g3`: **`0.83912` Private**, top clean-track generalization).
   - Adding `|TabICL − V19|`, `#408` Small swap, and signed-sqrt across 8 own families (`A2_rebuilt_clean_own5f_v2`: **`0.83910` Private**, submitted Track 2 final).
 - **Why it won the shakeup:** Zero public models (which suffered from public-LB selection/ES leakage), zero 10-fold models, zero L2 re-fitting in the final stage.
 
