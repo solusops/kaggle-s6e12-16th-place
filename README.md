@@ -44,15 +44,65 @@ We split the pipeline into two strict roles so foundation models never saw leaky
 
 ---
 
-## 3. What Transferred vs What Overfit
+## 3. Our Late-Endgame Algorithm: Zero-Fit Orthogonal Gating & Error Cancellation
 
-Once our five-family base matured, aggressive Level-2 re-fitting stopped generalizing, even on strictly clean own 5-fold models. Three lightweight, fixed-scale strategies transferred cleanly:
+Once our five-family base matured, every conventional Level-2 stacker (ridge, logistic regression, hill climbing, neural meta-learners) stalled or overfit, even on strictly clean own 5-fold models. With strong families correlated at `0.994` to `0.998`, fitting unconstrained meta-weights hits the classic Bates-Granger forecast combination puzzle: inverting a near-singular error covariance matrix amplifies estimation noise into massive offsetting positive and negative weights that memorize fold artifacts.
 
-- **Zero-Fit Orthogonal Disagreement Gates:** Cubic-orthogonalized disagreement signals between foundation models (TabPFN-4 / TabICL-v2) and the core ensemble gave our cleanest gains on the zero-public track.
-- **Negative-Weight Error Cancellation:** Standard non-negative blending misses models whose value comes from canceling correlated systematic bias. Small negative weights on specific correlated backbones improved out-of-fold ranking pairs without inflating test variance.
-- **Within-Row Field Evidence Shifts:** Comparing per-field `monthly_income` log-likelihood ratios between full-vocab generative backbones and pruned-vocab backbones added an orthogonal lift when cubic-orthogonalized per fold.
+What unlocked our late-stage boost was a personally developed, label-free ensembling method built around four tight primitives and a hard safety gate:
 
-By contrast, testing common-mode dipoles and local-band Direct-AUC ridge across 10-fold models evaluated on our 5-fold grid looked huge on CV yet regressed on unseen test data. Reverse-engineering the effective weights showed that normalizing differences of highly correlated 10-fold models hid **350% gross 10-fold exposure** inside a modest net weight. Hard-capping gross 10-fold exposure to **0.4%** eliminated the regression, and a simple **shuffled-step pure-noise test** flagged every over-leveraged candidate ahead of time.
+```python
+import numpy as np
+from scipy.stats import rankdata
+from sklearn.metrics import roc_auc_score
+
+def orth_cubic(v, z, segments):
+    """Strip monotonic calibration warp independently inside each fold and test."""
+    out = np.empty_like(v, dtype=np.float64)
+    for j in segments:
+        X = np.column_stack([np.ones(len(j)), z[j], z[j] ** 2, z[j] ** 3])
+        out[j] = v[j] - X @ np.linalg.lstsq(X, v[j], rcond=None)[0]
+    return out
+
+def scale_step(v, n_train, scale=0.005):
+    return scale * v / max(v[:n_train].std(), 1e-12)
+
+def trust_gate(m, z, peers, segments, n_train, scale=0.005):
+    """Zero-fit uncertainty gate: down-weight model m specifically where peers disagree."""
+    out = np.empty_like(z, dtype=np.float64)
+    for j in segments:
+        e = m[j] - z[j]
+        spread = np.column_stack([p[j] - z[j] for p in peers]).std(axis=1)
+        g = -e * spread
+        X = np.column_stack([np.ones(len(j)), e])
+        out[j] = g - X @ np.linalg.lstsq(X, g, rcond=None)[0]
+    return scale_step(out, n_train, scale)
+
+def negative_cancel(m, z, n_train, scale=0.006):
+    """Fixed-scale negative weight to cancel correlated systematic bias without covariance blowup."""
+    return scale_step(-(m - z), n_train, scale)
+
+def audit_step(y, z, step, fold_idx):
+    """Gate every step by 5-fold consistency, OOF-to-test parity, and pure-noise cost."""
+    n = len(y)
+    base_auc = roc_auc_score(y, z[:n])
+    delta_u = (roc_auc_score(y, z[:n] + step[:n]) - base_auc) * 1e5
+    fold_u = [(roc_auc_score(y[j], z[j] + step[j]) - roc_auc_score(y[j], z[j])) * 1e5 for j in fold_idx]
+    sdr = step[n:].std() / max(step[:n].std(), 1e-12)
+    rank_oof = (rankdata(z[:n] + step[:n]) - rankdata(z[:n])) / n
+    rank_tst = (rankdata(z[n:] + step[n:]) - rankdata(z[n:])) / (len(z) - n)
+    rank_r = rank_tst.std() / max(rank_oof.std(), 1e-12)
+    rng = np.random.default_rng(42)
+    noise_u = (roc_auc_score(y, z[:n] + rng.permutation(step[:n]) * sdr) - base_auc) * 1e5
+    return dict(delta_u=delta_u, folds=fold_u, sdR=sdr, rankR=rank_r, pure_noise_u=noise_u)
+```
+
+**Why this method worked and gave consistent gains:**
+
+- **Cubic Orthogonalization Isolates Pure Within-Iso-Score Ranking Signal (`orth_cubic`):** ROC-AUC is invariant to any strictly monotonic transform of the base score `z`. Raw disagreement signals like `|TabICL - TabPFN|` or committee spread are naturally curved along `z` (models agree in the extreme tails and disagree near the decision boundary `z ~ 0`). Adding them raw mostly warps calibration and injects variance. Projecting out `[1, z, z^2, z^3]` separately per fold and on test removes all rank-redundant curve warp and leaves only the component that **reorders tied-score rows** by cross-family agreement, while preserving near-1.00 OOF-to-test scale parity (`sdR = 0.97` to `1.01`).
+- **Zero-Fit Trust Gating Spends Zero Label Degrees of Freedom (`trust_gate`):** Standard blending assigns every model one static global weight across all 700k employees. Gating a model's deviation `(m - z)` by cross-family committee spread `-(m - z) * spread` and residualizing out linear `(m - z)` dynamically shifts trust away from overconfident outliers only on contested rows. Because zero target labels are used to construct the direction, it cannot overfit a meta-learner.
+- **Fixed-Scale Negative-Weight Error Cancellation (`negative_cancel`):** Under Bates-Granger correlated-error theory, subtracting a small fraction of a correlated backbone acts like a hedge that cancels shared systematic error whenever `Cov(e_model, e_ensemble) > 0`. Conventional non-negative blenders (`w >= 0`) miss this completely, while unconstrained OLS/ridge blenders blow up from covariance noise. Locking the step to a tiny fixed standard deviation (`0.005` to `0.008` OOF SD) captured clean error cancellation across all 5/5 folds (`+1.05u`, `sdR = 1.006` on our 100%-own zero-public track) with zero instability.
+- **Within-Row Cross-Vocabulary Field-LLR Evidence Shifts:** Comparing per-field `monthly_income` log-likelihood ratios between full-English-vocab Stage-1 generative backbones and pruned-vocab (1,474-token) backbones, strictly within each row with zero target pooling and cubic-orthogonalized per fold (`0.003` SD), extracted subtle tokenizer-dependent conditional-density cues that neither trees nor a single tokenizer saw alone.
+- **Shuffled-Step Pure-Noise Cost Gate (`audit_step`):** Near an AUC optimum, random noise of scale `sigma` costs `O(sigma^2)` ROC-AUC. Replacing any candidate step with a row-shuffled copy scaled by `sdR` measures the exact downside if the step fails to transfer. This single check exposed why high-leverage 10-fold dipole and Direct-AUC stackers collapsed on unseen test data: normalizing differences between highly correlated 10-fold models hid **350% gross 10-fold exposure** and carried `-33u` to `-79u` of pure-noise risk. By contrast, our zero-fit orthogonal steps carried under `-2u` of pure-noise risk while gaining `+1.65u` across all 5/5 folds (`sdR = 1.034`), and hard-capping gross 10-fold exposure to **0.4%** eliminated the regression completely.
 
 ![Strategy Post-Mortem: Small Zero-Fit Steps vs High-Leverage Stacking](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig4_strategy_postmortem.png)
 
