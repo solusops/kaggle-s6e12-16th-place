@@ -1,8 +1,8 @@
-# Playground Series S6E12 — Final Scores & Post-Mortem Archive
+# Playground Series S6E12: Final Scores & Post-Mortem Archive
 
 - **Competition:** `playground-series-s6e12` (Predicting Employee Attrition, ROC-AUC)
-- **Final Official Finish:** **16th / 3,524** (Top 0.45%) — Private LB **`0.83910`** (`A1_27u_CB008_V33_income7.csv` & `A2_rebuilt_clean_own5f_v2.csv`)
-- **Best Unsubmitted Post-Mortem:** **`0.83912` Private** (`A2_rebuilt_clean_absPFN_g3.csv`, Public `0.83921`) — would have been **sole 12th / 3,524** (1u behind 9th / Ole-Jakob `0.83913`).
+- **Final Official Finish:** **16th / 3,524** (Top 0.45%): Private LB **`0.83910`** (`A1_27u_CB008_V33_income7.csv` & `A2_rebuilt_clean_own5f_v2.csv`)
+- **Best Unsubmitted Post-Mortem:** **`0.83912` Private** (`A2_rebuilt_clean_absPFN_g3.csv`, Public `0.83921`): would have been **sole 12th / 3,524** (1u behind 9th / Ole-Jakob `0.83913`).
 - **Archived Raw Files:** [kaggle_all_submissions.csv](file:///I:/competitions/employee_attrition/postmortem_20270101/kaggle_all_submissions.csv), [kaggle_leaderboard_top50.csv](file:///I:/competitions/employee_attrition/postmortem_20270101/kaggle_leaderboard_top50.csv), [kaggle_all_my_datasets.csv](file:///I:/competitions/employee_attrition/postmortem_20270101/kaggle_all_my_datasets.csv)
 
 ## All Scored Submissions (Sorted by Private LB)

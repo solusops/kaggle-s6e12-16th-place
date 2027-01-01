@@ -1,6 +1,6 @@
 # Full Chronological Trajectory (Dec 12, 2026 – Jan 1, 2027)
 
-Every phase of our 20-day S6E12 campaign — **65 official submissions** + **94 post-mortem late submissions (159 total)**, **264 experiment directories**, **414 unique clean own `SKF5-42` models**, and **$128.79** total Vast.ai spend.
+Every phase of our 20-day S6E12 campaign: **65 official submissions** + **94 post-mortem late submissions (159 total)**, **264 experiment directories**, **414 unique clean own `SKF5-42` models**, and **$128.79** total Vast.ai spend.
 
 ---
 
@@ -14,7 +14,7 @@ Every phase of our 20-day S6E12 campaign — **65 official submissions** + **94 
 | **Act III: Multi-Order Transformers & SSL** | Dec 24–27 | `gpt2_revorder_207` → `sub5_212_209ep120_237matchedC` → `sub_TrackB_FullRefitMaxCV` | 0.83918 → 0.83922 | **0.83899 → 0.83907** | **+9u Private** from GPT-2 serialization-order diversity (`revorder`, `hrcausal`, `drivertop`, `rng3`), MLM/RTD self-supervised pretraining (`#209`, `#247`), and TabICL-v2 |
 | **Act IV: Wave 3 & Two-Track Endgame** | Dec 28–30 | `Sub2_Track16u_Clean_Arm1_369_383TabM` / `Sub5_Track22u_MaxGain_Arm1_385inc_383TabM` | 0.83921 / 0.83924 | **0.83907** / 0.83904 | Formalized Track 2 Clean (100% own `SKF5-42`) vs Track 1 MaxGain; added `#380` GLM-start trees, `#381` TensorSpline GAM, `#383` GAM-offset NNs, `#385` gated EB, `#361v3` RankGauss/RankLogit |
 | **Act V: Final Sprint (Dec 31)** | Dec 31 19:51–20:16 | `A1_frozen_local` → `A1_26u_antiQ_absPFN_g3` | 0.83926 → **0.83927** | **0.83909** | Frozen signed error cancellation (`antiQ`), cubic-orthogonal `|e_PFN|`, and 3-family disagreement gate |
-| | Dec 31 23:41–23:50 | `A2_rebuilt_clean_own5f_v2` & `A1_27u_CB008_V33_income7` | 0.83921 / 0.83926 | **0.83910** | **16th / 3,524 official finish** — both tracks tied at `0.83910` Private |
+| | Dec 31 23:41–23:50 | `A2_rebuilt_clean_own5f_v2` & `A1_27u_CB008_V33_income7` | 0.83921 / 0.83926 | **0.83910** | **16th / 3,524 official finish**: both tracks tied at `0.83910` Private |
 | **Act VI: Post-Mortem Audit** | Jan 1 (94 late subs) | `A2_rebuilt_clean_absPFN_g3` (unselected) | 0.83921 | **0.83912** | **Sole 12th equivalent** (`-9u` shakeup); simultaneously proved all 18 `C2–C7` 10-fold stacks collapsed (`0.83889–0.83904` Private) |
 
 ---
@@ -22,7 +22,7 @@ Every phase of our 20-day S6E12 campaign — **65 official submissions** + **94 
 ## Act-by-Act Engineering Narrative
 
 ### Act I (Dec 12–17): Escaping the Public-Blend Trap
-Early public blends hit `0.83906` Public by Dec 14 but scored only `0.83876` Private. Rebuilding everything on a single canonical split — `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` — immediately flipped the Public/Private gap: `submission_consolidated_Aplus_all23` dropped `-7u` on Public (`0.83899`) while surging **`+21u` on Private (`0.83897`)**. From Dec 17 onward, every own model we trained was pinned to exact `SKF5-42`.
+Early public blends hit `0.83906` Public by Dec 14 but scored only `0.83876` Private. Rebuilding everything on a single canonical split: `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`: immediately flipped the Public/Private gap: `submission_consolidated_Aplus_all23` dropped `-7u` on Public (`0.83899`) while surging **`+21u` on Private (`0.83897`)**. From Dec 17 onward, every own model we trained was pinned to exact `SKF5-42`.
 
 ### Act II (Dec 18–23): Synthetic-Generator Forensics & Strict Role Separation
 Because Playground Series datasets are synthetically generated from an original 5,000-row table, row-level and per-field likelihoods under an original-5k generative model carry structural signal orthogonal to supervised GBDTs. We trained multiple original-5k generative surrogates (`urad_orig_ep85`, `surrogate_b_ep60`, `orig5k_multirecipe_surrogates_224`) and extracted **100% label-free** log-likelihood ratios (`LLR`), per-field surprisals, and BPE tokenization deltas.
@@ -46,7 +46,7 @@ To prevent public-bank overfitting from creeping into our final submission, we s
 
 Wave 3 added genuinely distinct inductive biases: `#360a` DCNv2/FM/PLR, `#360b` DART/GOSS/kNN-orig, `#360e` GraphSAGE, `#360i` Transductive-999k, `#365` Field-LLR QDA-Nyström, `#366` Epistemic Focal, `#368` 210-feat Orthogonal CPU, `#370` Deotte Forensic BPE, `#373` Noise-Robust Forward, `#379` Ole-Jakob Partial Signal Tables, `#380` Ultra-Shallow GLM-Start Trees, `#381` Zero-Tree TensorSpline GAM, `#383` GAM-Offset ResMLP & TabM-k16, and `#385` Exact-Value Income-Gated DirectAUC.
 
-*(Community sharing note: on Dec 30 14:58–16:20 UTC, we open-sourced four of our then-best endgame datasets — `r383-r385`, `375v2-and-380`, `361v3-22u-rg-5f`, `361v3-22u-rl-5f`, scoring `0.83904–0.83907` Private — so others could build on them too, giving back to the community whose public work we also learned from. They were cited in 36th place `0.83906`.)*
+*(Community sharing note: on Dec 30 14:58–16:20 UTC, we open-sourced four of our then-best endgame datasets: `r383-r385`, `375v2-and-380`, `361v3-22u-rg-5f`, `361v3-22u-rl-5f`, scoring `0.83904–0.83907` Private: so others could build on them too, giving back to the community whose public work we also learned from. They were cited in 36th place `0.83906`.)*
 
 ### Act V (Dec 31): Final GPU Scaling, Zero-Fit Orthogonal Steps, & 16th Place
 In the final 24 hours on Vast.ai RTX 5090 + free Colab L4/A100 (`$128.79` cumulative Vast spend: `$111.94` GPU, `$9.24` bandwidth, `$7.61` storage), we trained our strongest final-wave models:
