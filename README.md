@@ -8,8 +8,8 @@ I finished 16th out of 3,524 solo in my first Kaggle competition. Two separate f
 
 Because I learned a lot from public discussions during the month, I open-sourced my December 30 models and stacks mid-run so others could use them too. It was great seeing them help in the final writeups of Michael Jan (6th), Masaya Kawamata (19th), Alen Sheriyazdanov (22nd), and `@aravindantr` (36th).
 
-- Companion notebook (full runnable code): [`s6e12_16th_place_capturing_the_signal.ipynb`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/notebooks/s6e12_16th_place_capturing_the_signal.ipynb)
-- GitHub repo (scripts, figures, and full notes): https://github.com/solusops/kaggle-s6e12-16th-place
+- Companion notebook (full runnable code): [`s6e12_16th_place_capturing_the_signal.ipynb`](https://github.com/SolusOppa/kaggle-s6e12-16th-place/blob/main/notebooks/s6e12_16th_place_capturing_the_signal.ipynb)
+- GitHub repo (scripts, figures, and full notes): https://github.com/SolusOppa/kaggle-s6e12-16th-place
 - Clean 5-fold OOF and test bank (23 models + final ensembles): https://www.kaggle.com/datasets/anshumansingh001/s6e12-16th-place-clean-oof-bank
 - December 30 open-sourced datasets: [GAM-offset neural nets & gated stacks](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-r383-r385) · [stacker arms & shallow GLM-start trees](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-final-375v2-and-380) · [RankGauss 5-fold](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-361v3-22u-rg-5f) · [RankLogit 5-fold](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-361v3-22u-rl-5f)
 
@@ -17,7 +17,7 @@ Because I learned a lot from public discussions during the month, I open-sourced
 
 Early gains came from moving to one unified 5-fold split and adding non-tree families. Mid-month gains came from multi-order generative transformers and pretraining on the original 5,000-row table. In the last two days, fitted stackers stalled, and small fixed-scale orthogonal steps carried the score into the top 20.
 
-![20-Day Modeling Trajectory](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig1_trajectory.png)
+![20-Day Modeling Trajectory](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig1_trajectory.png)
 
 ## Five model families
 
@@ -31,9 +31,9 @@ Across the same 5 folds, I trained five separate families:
 4. Shallow GLM-start trees: depth-2 XGBoost, 4-leaf LightGBM, and depth-3 CatBoost boosted from a linear margin.
 5. Core tabular GBDTs and sequence/FT transformers.
 
-![Own Exact 5-Fold Backbones](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig2_flagship_families.png)
+![Own Exact 5-Fold Backbones](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig2_flagship_families.png)
 
-![Cross-Family Spearman Diversity and 414 Model Inventory](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig3_diversity_and_inventory.png)
+![Cross-Family Spearman Diversity and 414 Model Inventory](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig3_diversity_and_inventory.png)
 
 ## Late-stage ensembling without fitting weights
 
@@ -56,9 +56,9 @@ Why it worked:
 - Subtracting a tiny fixed fraction (`0.005` to `0.008` OOF SD) of a correlated backbone cancels shared bias without fitting an unstable covariance inverse (`+1.05u` across 5/5 folds, `sdR = 1.006` on the zero-public track).
 - Near an AUC peak, random noise of scale `sigma` costs `O(sigma^2)`. Shuffling a step and scaling by `sdR = std(test) / std(oof)` caught why uncapped 10-fold stacks collapsed: normalizing tight differences hid 350% gross 10-fold exposure (`-33u` to `-79u` noise risk). Our zero-fit steps carried under `-2u` risk for `+1.65u` across 5/5 folds (`sdR = 1.034`), and capping 10-fold exposure at 0.4% fixed the collapse.
 
-![Strategy Post-Mortem: Small Zero-Fit Steps vs High-Leverage Stacking](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig4_strategy_postmortem.png)
+![Strategy Post-Mortem: Small Zero-Fit Steps vs High-Leverage Stacking](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig4_strategy_postmortem.png)
 
-![Gross 10-Fold Exposure and Shuffle Pure-Noise Cost](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig5_exposure_and_noise.png)
+![Gross 10-Fold Exposure and Shuffle Pure-Noise Cost](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig5_exposure_and_noise.png)
 
 ## Hardware and speed tradeoffs
 
@@ -72,7 +72,7 @@ Work ran across three tiers: Vast.ai RTX 5090 (32 GB) and A100 (40/80 GB) for ge
 | TabPFN-4 single seed (`n_estimators = 2`) | 4x faster on local RTX 3060 | Bagging seeds hurt stack diversity anyway |
 | `float32` stacking + auto checkpoint sync | Halved local RAM (`1.3 GB`), zero lost Colab folds | Negligible precision diff vs `float64` |
 
-![Multi-Tier GPU Fleet and Acceleration Engineering](https://raw.githubusercontent.com/solusops/kaggle-s6e12-16th-place/main/figures/fig6_gpu_fleet_and_acceleration.png)
+![Multi-Tier GPU Fleet and Acceleration Engineering](https://raw.githubusercontent.com/SolusOppa/kaggle-s6e12-16th-place/main/figures/fig6_gpu_fleet_and_acceleration.png)
 
 ## What held me back
 
@@ -85,4 +85,4 @@ By the last day I had the pieces ready, just not enough clock left to tune and c
 - My friend on the leaderboard, for his CV-to-LB gap sanity check against overfit stacks.
 - Michael Jan, Masaya Kawamata, Alen Sheriyazdanov, and `@aravindantr`, for the kind mentions and for putting my December 30 models to good use.
 
-Full notes and logs: [`01_FULL_TRAJECTORY.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/01_FULL_TRAJECTORY.md) · [`02_MODELS_AND_STRATEGIES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/02_MODELS_AND_STRATEGIES.md) · [`03_STACKING_AND_NEGATIVE_RESULTS.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/docs/03_STACKING_AND_NEGATIVE_RESULTS.md) · [`POSTMORTEM_SCORES.md`](https://github.com/solusops/kaggle-s6e12-16th-place/blob/main/results/POSTMORTEM_SCORES.md)
+Full notes and logs: [`01_FULL_TRAJECTORY.md`](https://github.com/SolusOppa/kaggle-s6e12-16th-place/blob/main/docs/01_FULL_TRAJECTORY.md) · [`02_MODELS_AND_STRATEGIES.md`](https://github.com/SolusOppa/kaggle-s6e12-16th-place/blob/main/docs/02_MODELS_AND_STRATEGIES.md) · [`03_STACKING_AND_NEGATIVE_RESULTS.md`](https://github.com/SolusOppa/kaggle-s6e12-16th-place/blob/main/docs/03_STACKING_AND_NEGATIVE_RESULTS.md) · [`POSTMORTEM_SCORES.md`](https://github.com/SolusOppa/kaggle-s6e12-16th-place/blob/main/results/POSTMORTEM_SCORES.md)
